@@ -8,7 +8,11 @@ video/editor/.render/
 
 # Rebuildable engine and import caches; packaged releases are decided separately.
 saltline-godot/engine/.build/
+saltline-godot/engine/.build-windows/
+saltline-godot/engine/.build-fulltest/
 saltline-godot/engine/.venv/
+saltline-godot/engine/.venv-windows/
+saltline-godot/shaders/_stock_fix_backup/
 saltline-godot/.godot/
 saltline-godot/output/
 artifact-rendering-study/godot/.godot/

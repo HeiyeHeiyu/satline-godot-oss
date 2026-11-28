@@ -1,0 +1,61 @@
+name: Build Saltline Godot (Windows x86_64)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'saltline-godot/engine/**'
+      - '.github/workflows/build-windows-engine.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up MSVC (x64)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Cache Godot source archive
+        uses: actions/cache@v4
+        with:
+          path: saltline-godot/engine/.build-windows/godot-source.tar.gz
+          key: godot-source-ed1daf0bf
+
+      - name: Build engine
+        working-directory: saltline-godot/engine
+        run: python build_engine_windows.py --jobs 4
+
+      - name: Verify binary version
+        working-directory: saltline-godot/engine
+        shell: pwsh
+        run: |
+          $json = Get-Content build-result-windows.json -Raw | ConvertFrom-Json
+          Write-Output "sha256: $($json.sha256)"
+          Write-Output "bytes: $($json.bytes)"
+          & $json.binary --version
+
+      - name: Upload engine exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: saltline-godot-windows-x86_64
+          path: saltline-godot/engine/.build-windows/**/bin/godot.windows.template_debug.x86_64.exe
+          include-hidden-files: true
+          if-no-files-found: error
+
+      - name: Upload build metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: saltline-build-info
+          path: saltline-godot/engine/build-result-windows.json
+          if-no-files-found: error
