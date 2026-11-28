@@ -76,8 +76,10 @@
     "debug_symbols=no",
     "lto=none",
     "disable_path_overrides=no",
-    "-j8"
+    "accesskit=no",
+    "d3d12=no"
   ],
+  "_jobs_note": "Concurrency is supplied by build_engine_windows.py --jobs; do not hardcode -j here.",
   "build_state": "Windows port not yet built; production readiness unverified.",
   "source_archive_url": "https://codeload.github.com/godotengine/godot/tar.gz/ed1daf0bf",
   "patch_file": "patches/0005-saltline-windows.patch"
